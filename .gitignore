@@ -1,0 +1,35 @@
+# --- Signierschlüssel: NIEMALS ins Repo ---
+*.keystore
+*.jks
+keystore.properties
+
+# --- Gebaute Dateien (gehören in ein GitHub-Release, nicht ins Repo) ---
+*.apk
+*.aab
+*.ap_
+*.dex
+out/
+gen/
+classes/
+build/
+
+# --- Lokale Einstellungen von Android Studio / Gradle ---
+local.properties
+.gradle/
+.idea/
+*.iml
+captures/
+
+# --- Betriebssystem / Editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# --- Alte Exporte, Zips, Node ---
+*.zip
+node_modules/
+
+# --- Python ---
+__pycache__/
+*.pyc
