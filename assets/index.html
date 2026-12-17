@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<!--
+  Rhythm Timer
+  Copyright (C) 2026 ColdFro Games - https://coldfrogames.online
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a4d1a">
+    <meta name="description" content="Produktivitäts-Timer mit Warmup-Spielen">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Rhythm Timer">
+    <title>Rhythm Timer</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%2322c55e' rx='45'/%3E%3Cpath d='M96 40 Q110 55 115 75 Q120 95 115 115 Q110 135 96 150 Q82 135 77 115 Q72 95 77 75 Q82 55 96 40 M96 75 Q105 85 108 100 Q110 115 105 130 M96 75 Q87 85 84 100 Q82 115 87 130' fill='%23ffffff' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Rhythm%20Timer%22,%22short_name%22:%22Rhythm%20Timer%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22theme_color%22:%22%231a4d1a%22,%22background_color%22:%22%230d2e0d%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 fill=%27%2322c55e%27 rx=%2745%27/%3E%3Cpath d=%27M96 40 Q110 55 115 75 Q120 95 115 115 Q110 135 96 150 Q82 135 77 115 Q72 95 77 75 Q82 55 96 40 M96 75 Q105 85 108 100 Q110 115 105 130 M96 75 Q87 85 84 100 Q82 115 87 130%27 fill=%27%23ffffff%27 stroke=%27%23ffffff%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}]}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overscroll-behavior: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: calc(20px + env(safe-area-inset-top, 0px));
+            padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* DAUERHAFTER BEENDEN-KNOPF, LIEGT ÜBER ALLEN BILDSCHIRMEN */
+        .exit-btn {
+            position: fixed;
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            right: 12px;
+            z-index: 100;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffb3b3;
+            background: rgba(102, 26, 26, 0.85);
+            border: 1px solid rgba(255, 120, 120, 0.4);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .exit-btn:active {
+            background: #881a1a;
+            color: white;
+        }
+
+        /* HAUPTBILDSCHIRM */
+        #mainScreen {
+            background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
+            gap: 20px;
+        }
+
+        .title {
+            font-size: clamp(26px, 8vw, 42px);
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #33ff33;
+            text-shadow: 0 0 10px rgba(51, 255, 51, 0.5);
+            text-align: center;
+        }
+
+        .alarm-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .alarm-btn {
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background-color: #1a6b1a;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            line-height: 1.4;
+        }
+
+        .alarm-btn .sub {
+            font-size: 14px;
+            font-weight: normal;
+            opacity: 0.85;
+        }
+
+        .alarm-btn:hover {
+            background-color: #2a8a2a;
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(51, 255, 51, 0.3);
+        }
+
+        .alarm-btn:active {
+            transform: scale(0.98);
+        }
+
+        .menu-btn {
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #2a8a2a;
+            border-radius: 10px;
+            background: transparent;
+            color: #33ff33;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:active {
+            background: #1a6b1a;
+            color: white;
+        }
+
+        .copyright {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #8fc98f;
+            opacity: 0.75;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* Platz für den Beenden-Knopf oben rechts */
+        #mainScreen, #historyScreen {
+            padding-top: calc(64px + env(safe-area-inset-top, 0px));
+        }
+
+        /* Kleine Displays: Menü etwas enger */
+        @media (max-height: 700px) {
+            #mainScreen { gap: 10px; }
+            .title { margin-bottom: 6px; }
+            .alarm-btn { padding: 12px; }
+            .alarm-buttons { gap: 10px; }
+        }
+
+        /* COUNTDOWN */
+        #countdownScreen {
+            background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
+        }
+
+        .countdown-number {
+            font-size: clamp(96px, 40vw, 180px);
+            font-weight: bold;
+            color: #33ff33;
+            text-shadow: 0 0 20px rgba(51, 255, 51, 0.8);
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* WARM-UP SCREEN */
+        #warmupScreen {
+            background: #000;
+            position: relative;
+            padding: 0;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .warmup-controls {
+            position: absolute;
+            bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .skip-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            background: rgba(51, 255, 51, 0.8);
+            color: black;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .skip-btn:active {
+            background: #33ff33;
+        }
+
+        /* TIMER SCREEN */
+        #timerScreen, #doneScreen, #historyScreen {
+            background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
+        }
+
+        .timer-display {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            width: 100%;
+        }
+
+        .status-text {
+            font-size: clamp(20px, 6vw, 28px);
+            color: #33ff33;
+            text-shadow: 0 0 10px rgba(51, 255, 51, 0.5);
+        }
+
+        .time-display {
+            font-size: clamp(56px, 22vw, 120px);
+            font-weight: bold;
+            color: #33ff33;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 20px rgba(51, 255, 51, 0.8);
+            letter-spacing: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-display.pause {
+            color: #ffcc00;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.7);
+        }
+
+        .time-display.compact {
+            font-size: clamp(36px, 13vw, 64px);
+        }
+
+        .cycles-display {
+            font-size: clamp(18px, 5vw, 24px);
+            color: #33ff33;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+        }
+
+        .pause-btn { background-color: #2a6b2a; }
+        .pause-btn:active { background-color: #3a8a3a; }
+        .stop-btn { background-color: #661a1a; }
+        .stop-btn:active { background-color: #881a1a; }
+
+        /* ATEM-TRAINING */
+        .breath-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .breath-box.active { display: flex; }
+
+        .breath-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(51, 255, 51, 0.8), rgba(51, 255, 51, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(51, 255, 51, 0.6);
+            will-change: transform;
+        }
+
+        .breath-text {
+            font-size: clamp(18px, 5vw, 24px);
+            font-weight: bold;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .breath-counter {
+            font-size: 32px;
+            color: #ffcc00;
+            margin-top: 16px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ZIEL ERREICHT */
+        .done-smiley {
+            font-size: clamp(90px, 34vw, 160px);
+            animation: bounce 1.2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-18px) scale(1.06); }
+        }
+
+        .done-text {
+            font-size: clamp(26px, 8vw, 40px);
+            font-weight: bold;
+            color: #33ff33;
+            text-shadow: 0 0 20px rgba(51, 255, 51, 0.8);
+            text-align: center;
+            margin: 24px 0 10px;
+        }
+
+        .done-sub {
+            font-size: clamp(16px, 5vw, 22px);
+            color: #ffcc00;
+            margin-bottom: 30px;
+        }
+
+        /* HISTORIE */
+        .history-head {
+            font-size: clamp(24px, 7vw, 34px);
+            font-weight: bold;
+            color: #33ff33;
+            text-shadow: 0 0 10px rgba(51, 255, 51, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .history-card {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(51, 255, 51, 0.25);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(51, 255, 51, 0.12);
+            font-size: 16px;
+        }
+
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: #b7e6b7; }
+        .stat-value { color: #33ff33; font-weight: bold; font-size: 18px; text-align: right; }
+        .stat-value.warn { color: #ffcc00; }
+
+        .history-list {
+            width: 100%;
+            max-width: 440px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .hist-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 4px;
+            border-bottom: 1px solid rgba(51, 255, 51, 0.12);
+            font-size: 14px;
+            color: #dfffdf;
+        }
+
+        .hist-date { color: #8fc98f; min-width: 92px; }
+        .hist-mode { flex: 1; text-align: left; }
+        .hist-dur { font-family: 'Courier New', monospace; color: #33ff33; }
+        .hist-flag.ok { color: #33ff33; }
+        .hist-flag.cut { color: #ff6666; }
+
+        .history-empty {
+            color: #8fc98f;
+            font-size: 16px;
+            padding: 24px 0;
+            text-align: center;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* BESTÄTIGUNG */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.75);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .overlay.active { display: flex; }
+
+        .overlay-box {
+            background: #0d2e0d;
+            border: 2px solid #2a8a2a;
+            border-radius: 14px;
+            padding: 26px 22px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .overlay-text {
+            font-size: 19px;
+            color: white;
+            margin-bottom: 22px;
+            line-height: 1.45;
+        }
+
+        .overlay-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- IMMER SICHTBAR: ANWENDUNG BEENDEN -->
+    <button class="exit-btn" onclick="askExit()">✕ Beenden</button>
+
+    <div class="container">
+        <!-- HAUPTBILDSCHIRM -->
+        <div id="mainScreen" class="screen active">
+            <div class="title">⏱ Rhythm Timer</div>
+            <div class="alarm-buttons">
+                <button class="alarm-btn" onclick="startCountdown('pareto')">
+                    🔔 Pareto<br><span class="sub">20 min Arbeit · 3 min Pause</span>
+                </button>
+                <button class="alarm-btn" onclick="startCountdown('lesen')">
+                    📚 Lesen<br><span class="sub">60 min Lesen · 5 min Pause</span>
+                </button>
+                <button class="alarm-btn" onclick="startCountdown('meditation')">
+                    🧘 Meditation<br><span class="sub">7 min Atemzyklus · ohne Pause</span>
+                </button>
+                <button class="alarm-btn" onclick="startCountdown('training')">
+                    💪 Training<br><span class="sub">2 min Intervall · 3 min Pause</span>
+                </button>
+                <button class="menu-btn" onclick="showHistory()">📊 Historie</button>
+            </div>
+            <div class="copyright">© 2026 ColdFro Games · v1.3</div>
+        </div>
+
+        <!-- COUNTDOWN -->
+        <div id="countdownScreen" class="screen">
+            <div class="countdown-number" id="countdownNumber">7</div>
+        </div>
+
+        <!-- WARM-UP -->
+        <div id="warmupScreen" class="screen">
+            <canvas id="canvas"></canvas>
+            <div class="warmup-controls">
+                <button class="skip-btn" onclick="skipWarmup()">⏭ Überspringen</button>
+            </div>
+        </div>
+
+        <!-- TIMER -->
+        <div id="timerScreen" class="screen">
+            <div class="timer-display">
+                <div class="status-text" id="statusText">Bereit</div>
+                <div class="time-display" id="timeDisplay">00:00</div>
+
+                <div class="breath-box" id="breathBox">
+                    <div class="breath-circle" id="breathCircle">
+                        <div class="breath-text" id="breathText">EINATMEN</div>
+                    </div>
+                    <div class="breath-counter" id="breathCounter">7</div>
+                </div>
+
+                <div class="cycles-display" id="cyclesDisplay">Durchgänge: 0</div>
+                <div class="timer-controls">
+                    <button class="control-btn pause-btn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+                    <button class="control-btn stop-btn" onclick="askStop()">⏹ Stopp</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZIEL ERREICHT -->
+        <div id="doneScreen" class="screen">
+            <div class="done-smiley" id="doneSmiley">🙂</div>
+            <div class="done-text">Du hast es geschafft!</div>
+            <div class="done-sub" id="doneSub">Pareto · Durchgang 1</div>
+            <div class="timer-controls">
+                <button class="control-btn pause-btn" onclick="continueSession()">▶ Weiter</button>
+                <button class="control-btn stop-btn" onclick="backToMenu()">☰ Menü</button>
+            </div>
+        </div>
+
+        <!-- HISTORIE -->
+        <div id="historyScreen" class="screen" style="justify-content: flex-start;">
+            <div class="history-head">📊 Historie</div>
+
+            <div class="history-card">
+                <div class="stat-row">
+                    <span class="stat-label">Gesamtdauer</span>
+                    <span class="stat-value" id="histTotal">0 min</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Am häufigsten</span>
+                    <span class="stat-value" id="histTop">–</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Abgebrochen</span>
+                    <span class="stat-value warn" id="histAborted">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Abgeschlossen</span>
+                    <span class="stat-value" id="histDone">0</span>
+                </div>
+            </div>
+
+            <div class="history-list" id="histList"></div>
+
+            <div class="history-actions">
+                <button class="control-btn pause-btn" onclick="showScreen('mainScreen')">☰ Menü</button>
+                <button class="control-btn stop-btn" onclick="askClearHistory()">🗑 Verlauf löschen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BESTÄTIGUNGS-DIALOG -->
+    <div class="overlay" id="overlay">
+        <div class="overlay-box">
+            <div class="overlay-text" id="overlayText">Wirklich?</div>
+            <div class="overlay-actions">
+                <button class="control-btn stop-btn" id="overlayYes">Ja</button>
+                <button class="control-btn pause-btn" onclick="closeOverlay()">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== MODI ======
+        var modes = {
+            pareto: {
+                name: 'Pareto',
+                label: 'Arbeit – Pareto',
+                work: 20 * 60,
+                pause: 3 * 60,
+                warmup: 20,
+                game: 'texts'
+            },
+            lesen: {
+                name: 'Lesen',
+                label: 'Lesen',
+                work: 60 * 60,
+                pause: 5 * 60,
+                warmup: 20,
+                game: 'spider'
+            },
+            meditation: {
+                name: 'Meditation',
+                label: 'Meditation',
+                work: 7 * 60,
+                pause: 0,
+                warmup: 0,
+                game: null,
+                breath: { in: 7, hold: 2, out: 5 }
+            },
+            training: {
+                name: 'Training',
+                label: 'Arbeit – Training',
+                work: 2 * 60,
+                pause: 3 * 60,
+                warmup: 27,
+                game: 'breath',
+                warmupBreath: { in: 5, out: 4, cycles: 3 }
+            }
+        };
+
+        // ====== ZUSTAND ======
+        var currentMode = null;
+        var timerInterval = null;
+        var countdownInterval = null;
+        var warmupFrame = null;
+        var breathFrame = null;
+        var warmupSkip = null;
+        var warmupCleanup = null;
+
+        var phaseStart = 0;
+        var phaseDuration = 0;
+        var pauseRemaining = 0;
+        var sessionRunSeconds = 0;
+
+        var isWorkPhase = true;
+        var isRunning = false;
+        var isPaused = false;
+        var isFinished = false;
+        var cyclesCompleted = 0;
+
+        // ====== SPEICHER (Android-Brücke, sonst localStorage) ======
+        var Store = {
+            read: function () {
+                var raw = null;
+                try {
+                    if (window.Android && window.Android.load) {
+                        raw = window.Android.load();
+                    } else {
+                        raw = localStorage.getItem('rt_history');
+                    }
+                } catch (e) { raw = null; }
+
+                if (!raw) return { sessions: [] };
+                try {
+                    var data = JSON.parse(raw);
+                    if (!data || !data.sessions) return { sessions: [] };
+                    return data;
+                } catch (e) {
+                    return { sessions: [] };
+                }
+            },
+            write: function (data) {
+                try {
+                    var raw = JSON.stringify(data);
+                    if (window.Android && window.Android.save) {
+                        window.Android.save(raw);
+                    } else {
+                        localStorage.setItem('rt_history', raw);
+                    }
+                } catch (e) { /* Speicher nicht verfügbar, Historie bleibt leer */ }
+            }
+        };
+
+        function recordSession(completed) {
+            if (!currentMode) return;
+            var seconds = Math.round(sessionSeconds());
+            if (seconds < 2) return;   // Fehlstarts nicht mitschreiben
+
+            var data = Store.read();
+            data.sessions.push({
+                t: Date.now(),
+                m: currentMode,
+                s: seconds,
+                c: completed ? 1 : 0
+            });
+            if (data.sessions.length > 200) {
+                data.sessions = data.sessions.slice(data.sessions.length - 200);
+            }
+            Store.write(data);
+        }
+
+        function sessionSeconds() {
+            // Abgeschlossene Phasen stehen schon in sessionRunSeconds
+            if (!isRunning || isFinished) return sessionRunSeconds;
+            return sessionRunSeconds + (phaseDuration - Math.max(0, remainingSeconds()));
+        }
+
+        // ====== BILDSCHIRM WECHSEL ======
+        function showScreen(screenId) {
+            var screens = document.querySelectorAll('.screen');
+            for (var i = 0; i < screens.length; i++) {
+                screens[i].classList.remove('active');
+            }
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function activeScreenId() {
+            var el = document.querySelector('.screen.active');
+            return el ? el.id : 'mainScreen';
+        }
+
+        // ====== ZEITFORMAT: NUR MINUTEN UND SEKUNDEN ======
+        function formatTime(secondsFloat) {
+            var total = Math.max(0, Math.ceil(secondsFloat));
+            var minutes = Math.floor(total / 60);
+            var seconds = total % 60;
+            return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        }
+
+        // ====== COUNTDOWN 7 -> 0 ======
+        function startCountdown(mode) {
+            currentMode = mode;
+            clearInterval(countdownInterval);
+            showScreen('countdownScreen');
+
+            var countdown = 7;
+            var el = document.getElementById('countdownNumber');
+            el.textContent = countdown;
+
+            countdownInterval = setInterval(function () {
+                countdown--;
+                if (countdown < 0) {
+                    clearInterval(countdownInterval);
+                    if (modes[mode].warmup > 0) {
+                        startWarmup(mode);
+                    } else {
+                        startTimer(mode);
+                    }
+                    return;
+                }
+                el.textContent = countdown;
+                el.style.animation = 'none';
+                setTimeout(function () { el.style.animation = 'pulse 1s ease-in-out'; }, 10);
+            }, 1000);
+        }
+
+        // ====== WARM-UP SPIELE ======
+        function startWarmup(mode) {
+            showScreen('warmupScreen');
+
+            var canvas = document.getElementById('canvas');
+            var ctx = canvas.getContext('2d');
+            var W = 0, H = 0;
+
+            function sizeCanvas() {
+                var dpr = window.devicePixelRatio || 1;
+                W = canvas.clientWidth;
+                H = canvas.clientHeight;
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            sizeCanvas();
+            window.addEventListener('resize', sizeCanvas);
+
+            var duration = modes[mode].warmup;
+            var startTime = Date.now();
+            var handedOver = false;
+
+            function cleanup() {
+                cancelAnimationFrame(warmupFrame);
+                window.removeEventListener('resize', sizeCanvas);
+                warmupSkip = null;
+                warmupCleanup = null;
+            }
+
+            function handOver() {
+                if (handedOver) return;
+                handedOver = true;
+                cleanup();
+                startTimer(mode);
+            }
+
+            warmupSkip = handOver;
+            warmupCleanup = cleanup;
+
+            function animate() {
+                var elapsed = (Date.now() - startTime) / 1000;
+
+                if (elapsed >= duration) {
+                    handOver();
+                    return;
+                }
+
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, W, H);
+
+                if (modes[mode].game === 'texts') {
+                    drawMotivationGame(ctx, W, H, elapsed, duration);
+                } else if (modes[mode].game === 'spider') {
+                    drawSpider(ctx, W, H, elapsed);
+                } else if (modes[mode].game === 'breath') {
+                    drawBreathing(ctx, W, H, elapsed, modes[mode].warmupBreath);
+                }
+
+                warmupFrame = requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        function skipWarmup() {
+            if (warmupSkip) warmupSkip();
+        }
+
+        function drawMotivationGame(ctx, W, H, elapsed, duration) {
+            var sequenceLength = 4;
+            var totalSequences = Math.ceil(duration / sequenceLength);
+            var sequenceIndex = Math.floor(elapsed / sequenceLength);
+            var sequenceProgress = (elapsed % sequenceLength) / sequenceLength;
+
+            var sequence1 = [
+                'Das könnte schwer werden.',
+                'Schwierig wird das.',
+                'Die Herausforderung wartet.',
+                'Ein schweres Vorhaben steht bevor.'
+            ];
+
+            var sequence2 = [
+                'Wieso einfach, wenn es auch schwierig geht?',
+                'Besser schwierig als wieder nicht.',
+                'Herausforderungen machen uns stark.',
+                'Die schwere Route ist unsere Wahl.'
+            ];
+
+            var isFirstSet = (sequenceIndex % 8) < 4;
+            var sentences = isFirstSet ? sequence1 : sequence2;
+            var currentSentence = sentences[sequenceIndex % 4];
+
+            var fontSize = Math.max(26, Math.min(52, W / 13));
+            ctx.font = 'bold ' + fontSize + 'px Arial';
+
+            var textWidth = ctx.measureText(currentSentence).width;
+            var currentX = W + (-(textWidth + 50) - W) * sequenceProgress;
+
+            ctx.fillStyle = 'rgba(51, 255, 51, ' + (1 - sequenceProgress * 0.5) + ')';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            ctx.shadowBlur = 15;
+            ctx.shadowOffsetX = 3;
+            ctx.shadowOffsetY = 3;
+            ctx.fillText(currentSentence, currentX, H / 2);
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+
+            ctx.fillStyle = '#33ff33';
+            ctx.font = 'bold 18px Arial';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('Satz ' + (sequenceIndex + 1) + '/' + totalSequences, 20, 70);
+            ctx.fillText('Gedankenstrom: ' + (isFirstSet ? 1 : 2), 20, 96);
+        }
+
+        // Zurückgelegte Strecke bei Tempo 100 + 80·sin(0.7·t) px/s (20 bis 180 px/s)
+        function spiderX(t) {
+            return 100 * t + (80 / 0.7) * (1 - Math.cos(0.7 * t));
+        }
+
+        function drawSpider(ctx, W, H, elapsed) {
+            var x = spiderX(elapsed) % (W + 100) - 50;
+            var y = (Math.sin(elapsed * 0.5) * H * 0.3) + H / 2;
+
+            ctx.fillStyle = '#ff8800';
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ff8800';
+            ctx.lineWidth = 3;
+            for (var i = 0; i < 4; i++) {
+                var angle = (i / 4) * Math.PI;
+                var legLength = 30 + Math.sin(elapsed * 2 + i) * 10;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(angle) * legLength, y + Math.sin(angle) * legLength);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(angle + Math.PI) * legLength, y + Math.sin(angle + Math.PI) * legLength);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#00ff00';
+            ctx.beginPath();
+            ctx.arc(x - 8, y - 8, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 8, y - 8, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#33ff33';
+            ctx.font = 'bold 18px Arial';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('Folge der Spinne mit deinem Blick!', 20, 70);
+        }
+
+        function drawBreathing(ctx, W, H, elapsed, cfg) {
+            var cycleTime = cfg.in + cfg.out;
+            var t = elapsed % cycleTime;
+            var isInhale = t < cfg.in;
+            var progress = isInhale ? (t / cfg.in) : ((t - cfg.in) / cfg.out);
+
+            var baseSize = Math.min(100, W * 0.22);
+            var maxSize = Math.min(200, W * 0.42);
+            var size = isInhale
+                ? baseSize + (maxSize - baseSize) * progress
+                : maxSize - (maxSize - baseSize) * progress;
+
+            var x = W / 2;
+            var y = H / 2;
+
+            ctx.fillStyle = isInhale
+                ? 'rgba(51, 255, 51, ' + (0.4 + progress * 0.4) + ')'
+                : 'rgba(255, 204, 0, ' + (0.4 + progress * 0.4) + ')';
+
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#33ff33';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold ' + Math.max(26, Math.min(48, W / 9)) + 'px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isInhale ? 'EINATMEN' : 'AUSATMEN', x, y);
+
+            var remaining = Math.ceil(isInhale ? (cfg.in - t) : (cycleTime - t));
+            ctx.font = 'bold 34px Arial';
+            ctx.fillStyle = isInhale ? '#33ff33' : '#ffcc00';
+            ctx.fillText(remaining, x, y + maxSize + 40);
+
+            var cycle = Math.min(cfg.cycles, Math.floor(elapsed / cycleTime) + 1);
+            ctx.font = 'bold 18px Arial';
+            ctx.fillStyle = '#33ff33';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('Zyklus: ' + cycle + '/' + cfg.cycles, 20, 70);
+        }
+
+        // ====== TIMER ======
+        function startTimer(mode) {
+            currentMode = mode;
+            cyclesCompleted = 0;
+            sessionRunSeconds = 0;
+            beginRun(true);
+        }
+
+        function continueSession() {
+            beginRun(false);
+        }
+
+        function beginRun(resetCycle) {
+            clearInterval(timerInterval);
+            cancelAnimationFrame(breathFrame);
+
+            isWorkPhase = true;
+            isRunning = true;
+            isPaused = false;
+            isFinished = false;
+            sessionRunSeconds = 0;
+
+            beginPhase(modes[currentMode].work, Date.now());
+            showScreen('timerScreen');
+
+            var pauseBtn = document.getElementById('pauseBtn');
+            pauseBtn.textContent = '⏸ Pause';
+
+            var isMeditation = !!modes[currentMode].breath;
+            document.getElementById('breathBox').classList.toggle('active', isMeditation);
+            document.getElementById('timeDisplay').classList.toggle('compact', isMeditation);
+            if (isMeditation) breathLoop();
+
+            updateTimerDisplay();
+
+            timerInterval = setInterval(tickTimer, 200);
+        }
+
+        // Holt auch verpasste Phasen nach (z. B. nach dem Entsperren des Handys)
+        function tickTimer() {
+            if (isPaused || isFinished) return;
+            while (!isFinished && remainingSeconds() <= 0) phaseComplete();
+            updateTimerDisplay();
+        }
+
+        function beginPhase(durationSeconds, startAt) {
+            phaseDuration = durationSeconds;
+            phaseStart = startAt;
+        }
+
+        function remainingSeconds() {
+            if (isPaused) return pauseRemaining;
+            return phaseDuration - (Date.now() - phaseStart) / 1000;
+        }
+
+        function phaseComplete() {
+            var mode = modes[currentMode];
+            var phaseEnd = phaseStart + phaseDuration * 1000;
+            sessionRunSeconds += phaseDuration;
+
+            if (isWorkPhase) {
+                if (mode.pause > 0) {
+                    phaseAlert();
+                    isWorkPhase = false;
+                    beginPhase(mode.pause, phaseEnd);
+                } else {
+                    cyclesCompleted++;
+                    finishSession();
+                }
+            } else {
+                cyclesCompleted++;
+                finishSession();
+            }
+        }
+
+        // Vibration: in der App über Android, im Browser über die Web-API
+        function buzz(pattern) {
+            try {
+                if (window.Android && window.Android.vibrate) {
+                    window.Android.vibrate(String(pattern));
+                    return;
+                }
+                if (navigator.vibrate) navigator.vibrate(pattern);
+            } catch (e) { /* Gerät ohne Vibration */ }
+        }
+
+        // Kurzes Signal beim Wechsel von Arbeit auf Pause
+        function phaseAlert() {
+            buzz(200);
+            var el = document.getElementById('timeDisplay');
+            el.style.color = '#ff3333';
+            setTimeout(function () { el.style.color = ''; }, 250);
+        }
+
+        // ====== ALARM NACH ABLAUF DER ZEIT ======
+        function finishSession() {
+            isFinished = true;
+            isRunning = false;
+            clearInterval(timerInterval);
+            cancelAnimationFrame(breathFrame);
+
+            recordSession(true);
+
+            // Alarm: langer Vibrationsrhythmus
+            buzz([500, 200, 500, 200, 700, 200, 900]);
+
+            document.getElementById('doneSub').textContent =
+                modes[currentMode].name + ' · Durchgang ' + cyclesCompleted;
+            document.getElementById('breathBox').classList.remove('active');
+
+            showScreen('doneScreen');
+        }
+
+        function backToMenu() {
+            resetRun();
+            showScreen('mainScreen');
+        }
+
+        function updateTimerDisplay() {
+            if (isFinished) return;
+
+            var timeEl = document.getElementById('timeDisplay');
+            timeEl.textContent = formatTime(remainingSeconds());
+            timeEl.classList.toggle('pause', !isWorkPhase);
+
+            document.getElementById('statusText').textContent =
+                isWorkPhase ? modes[currentMode].label : 'Pause';
+
+            document.getElementById('cyclesDisplay').textContent =
+                'Durchgänge: ' + cyclesCompleted;
+        }
+
+        function breathLoop() {
+            if (!isRunning || isFinished || !currentMode || !modes[currentMode].breath) return;
+
+            if (!isPaused) {
+                var b = modes[currentMode].breath;
+                var cycleTime = b.in + b.hold + b.out;
+                var t = ((Date.now() - phaseStart) / 1000) % cycleTime;
+
+                var scale, label, remaining, color;
+                if (t < b.in) {
+                    scale = 0.6 + 0.4 * (t / b.in);
+                    label = 'EINATMEN';
+                    remaining = b.in - t;
+                    color = '#33ff33';
+                } else if (t < b.in + b.hold) {
+                    scale = 1;
+                    label = 'HALTEN';
+                    remaining = b.in + b.hold - t;
+                    color = '#ffffff';
+                } else {
+                    var p = (t - b.in - b.hold) / b.out;
+                    scale = 1 - 0.4 * p;
+                    label = 'AUSATMEN';
+                    remaining = cycleTime - t;
+                    color = '#ffcc00';
+                }
+
+                document.getElementById('breathCircle').style.transform = 'scale(' + scale.toFixed(3) + ')';
+                document.getElementById('breathText').textContent = label;
+                var counter = document.getElementById('breathCounter');
+                counter.textContent = Math.ceil(remaining);
+                counter.style.color = color;
+            }
+
+            breathFrame = requestAnimationFrame(breathLoop);
+        }
+
+        function togglePause() {
+            if (!isRunning || isFinished) return;
+
+            if (!isPaused) {
+                pauseRemaining = phaseDuration - (Date.now() - phaseStart) / 1000;
+                isPaused = true;
+            } else {
+                phaseStart = Date.now() - (phaseDuration - pauseRemaining) * 1000;
+                isPaused = false;
+            }
+
+            document.getElementById('pauseBtn').textContent = isPaused ? '▶ Weiter' : '⏸ Pause';
+            updateTimerDisplay();
+        }
+
+        function resetRun() {
+            clearInterval(timerInterval);
+            clearInterval(countdownInterval);
+            cancelAnimationFrame(breathFrame);
+            if (warmupCleanup) warmupCleanup();
+            warmupSkip = null;
+
+            isRunning = false;
+            isPaused = false;
+            isFinished = false;
+            currentMode = null;
+            sessionRunSeconds = 0;
+
+            document.getElementById('breathBox').classList.remove('active');
+            document.getElementById('timeDisplay').classList.remove('compact');
+            document.getElementById('timeDisplay').classList.remove('pause');
+            document.getElementById('timeDisplay').style.color = '';
+        }
+
+        // Abbruch zählt in der Historie
+        function stopTimer() {
+            if (isRunning && !isFinished) recordSession(false);
+            resetRun();
+            showScreen('mainScreen');
+        }
+
+        function askStop() {
+            openOverlay('Sitzung abbrechen?<br><span style="font-size:15px;color:#ffcc00;">Wird als Abbruch in der Historie vermerkt.</span>', stopTimer);
+        }
+
+        // ====== HISTORIE ======
+        function showHistory() {
+            var data = Store.read();
+            var list = data.sessions || [];
+
+            var totalSeconds = 0;
+            var aborted = 0;
+            var done = 0;
+            var counts = {};
+
+            for (var i = 0; i < list.length; i++) {
+                var e = list[i];
+                totalSeconds += e.s || 0;
+                if (e.c) { done++; } else { aborted++; }
+                counts[e.m] = (counts[e.m] || 0) + 1;
+            }
+
+            var totalMinutes = Math.floor(totalSeconds / 60);
+            document.getElementById('histTotal').textContent =
+                totalMinutes > 0 ? totalMinutes + ' min' : Math.round(totalSeconds) + ' s';
+
+            var topMode = null, topCount = 0;
+            for (var key in counts) {
+                if (counts[key] > topCount) { topCount = counts[key]; topMode = key; }
+            }
+            document.getElementById('histTop').textContent = topMode
+                ? modes[topMode].name + ' (' + topCount + '×)'
+                : '–';
+
+            document.getElementById('histAborted').textContent = aborted;
+            document.getElementById('histDone').textContent = done;
+
+            var container = document.getElementById('histList');
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                var empty = document.createElement('div');
+                empty.className = 'history-empty';
+                empty.textContent = 'Noch keine Einträge.';
+                container.appendChild(empty);
+            } else {
+                for (var j = list.length - 1; j >= 0 && j >= list.length - 30; j--) {
+                    container.appendChild(buildHistRow(list[j]));
+                }
+            }
+
+            showScreen('historyScreen');
+        }
+
+        function buildHistRow(entry) {
+            var row = document.createElement('div');
+            row.className = 'hist-row';
+
+            var d = new Date(entry.t);
+            var date = document.createElement('span');
+            date.className = 'hist-date';
+            date.textContent = pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '. ' +
+                pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+
+            var mode = document.createElement('span');
+            mode.className = 'hist-mode';
+            mode.textContent = modes[entry.m] ? modes[entry.m].name : entry.m;
+
+            var dur = document.createElement('span');
+            dur.className = 'hist-dur';
+            dur.textContent = formatTime(entry.s);
+
+            var flag = document.createElement('span');
+            flag.className = 'hist-flag ' + (entry.c ? 'ok' : 'cut');
+            flag.textContent = entry.c ? '✓' : '✕';
+
+            row.appendChild(date);
+            row.appendChild(mode);
+            row.appendChild(dur);
+            row.appendChild(flag);
+            return row;
+        }
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function askClearHistory() {
+            openOverlay('Kompletten Verlauf löschen?', function () {
+                Store.write({ sessions: [] });
+                showHistory();
+            });
+        }
+
+        // ====== BESTÄTIGUNGS-DIALOG ======
+        var overlayAction = null;
+
+        function openOverlay(htmlText, action) {
+            overlayAction = action;
+            document.getElementById('overlayText').innerHTML = htmlText;
+            document.getElementById('overlay').classList.add('active');
+        }
+
+        function closeOverlay() {
+            overlayAction = null;
+            document.getElementById('overlay').classList.remove('active');
+        }
+
+        document.getElementById('overlayYes').addEventListener('click', function () {
+            var action = overlayAction;
+            closeOverlay();
+            if (action) action();
+        });
+
+        function overlayOpen() {
+            return document.getElementById('overlay').classList.contains('active');
+        }
+
+        // ====== ANWENDUNG BEENDEN ======
+        // Im Browser lässt sich ein Tab nicht per Skript schließen -> Knopf nur in der App
+        var inApp = !!(window.Android && window.Android.exitApp);
+        if (!inApp) document.querySelector('.exit-btn').style.display = 'none';
+
+        function askExit() {
+            if (!inApp) return;
+            var warning = isRunning && !isFinished
+                ? '<br><span style="font-size:15px;color:#ffcc00;">Die laufende Sitzung wird als Abbruch vermerkt.</span>'
+                : '';
+            openOverlay('Rhythm Timer beenden?' + warning, exitApp);
+        }
+
+        function exitApp() {
+            if (isRunning && !isFinished) recordSession(false);
+            resetRun();
+
+            try {
+                if (window.Android && window.Android.exitApp) {
+                    window.Android.exitApp();
+                    return;
+                }
+            } catch (e) { /* weiter unten */ }
+
+            window.close();
+        }
+
+        // ====== ANDROID ZURÜCK-TASTE ======
+        window.onAndroidBack = function () {
+            if (overlayOpen()) { closeOverlay(); return; }
+
+            var screen = activeScreenId();
+            if (screen === 'timerScreen' || screen === 'countdownScreen' || screen === 'warmupScreen') {
+                askStop();
+            } else if (screen === 'doneScreen' || screen === 'historyScreen') {
+                backToMenu();
+            } else {
+                askExit();
+            }
+        };
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') window.onAndroidBack();
+        });
+    </script>
+</body>
+</html>
