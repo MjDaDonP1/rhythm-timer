@@ -1,5 +1,30 @@
 # Änderungen
 
+## 1.5.1 (28.12.2026)
+
+**Neu**
+- „Info & Impressum“ im Menü: Herausgeber, Version, Lizenz, Datenschutz und ein Hinweis zu den Atemübungen
+- Herausgeber und Copyright stehen auch in den Eigenschaften der Windows- und Linux-Programme
+
+## 1.5 (28.12.2026)
+
+**Neu**
+- Vor jedem Start fragt der Timer, wie lange ein Durchgang gehen soll. Arbeitszeit und Pause sind frei einstellbar und werden für jeden Modus gemerkt
+- 3-Sekunden-Countdown zwischen Aufwärmspiel und Start der Zeit
+- Mit „Weiter“ beginnt jeder neue Durchgang wieder mit dem Aufwärmspiel, beim Training also mit der Atemübung. Vorher lief sofort die Zeit
+
+**Geändert**
+- Downloads heißen bei jeder Version gleich, damit Links auf die neueste Version gültig bleiben
+- Beim Abbrechen während Countdown oder Aufwärmspiel steht nicht mehr fälschlich da, dass ein Eintrag in die Historie kommt
+
+## 1.4 (23.12.2026)
+
+**Neu**
+- Programme für Windows und Linux
+- Web-Version lässt sich installieren und läuft nach dem ersten Besuch ohne Internet
+- Signalton beim Phasenwechsel und am Ende, überall wo das Gerät nicht über die App vibriert
+- Im Browser bleibt der Bildschirm während einer Sitzung an (wenn der Browser das unterstützt)
+
 ## 1.3 (17.12.2026)
 
 **Behoben**

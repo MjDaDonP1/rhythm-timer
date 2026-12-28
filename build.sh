@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rhythm Timer -> APK, ohne Android Studio und ohne Gradle.
-# Copyright (C) 2026 ColdFro Games · SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Marvin Jaenich (ColdFro Games) · SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Voraussetzungen (Ubuntu / Linux Mint / Debian / WSL):
 #   sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 ecj default-jdk
@@ -14,7 +14,7 @@
 set -e
 cd "$(dirname "$0")"
 
-AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
+AJ="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 KS="${RT_KEYSTORE:-$HOME/keys/rt.keystore}"
 
 for tool in aapt ecj dalvik-exchange zipalign apksigner; do

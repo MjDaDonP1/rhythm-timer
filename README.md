@@ -1,14 +1,14 @@
 # ⏱ Rhythm Timer
 
-**Ein Timer, der dich nicht einfach losschickt.** Vor jedem Durchgang zählt er von 7 herunter und
-holt dich mit einem kurzen Aufwärmspiel ab. Danach läuft die Zeit, beim Wechsel in die Pause
-vibriert das Handy, und am Ende sagt er dir, dass du es geschafft hast.
+**Ein Timer, der dich nicht einfach losschickt.** Du stellst ein, wie lange ein Durchgang gehen soll,
+und er holt dich jedes Mal mit einem kurzen Aufwärmspiel ab. Danach läuft die Zeit, beim Wechsel in die
+Pause vibriert das Handy, und am Ende sagt er dir, dass du es geschafft hast.
 
-Offline, ohne Werbung, ohne Konto, ohne Internetzugriff. Für Android und im Browser.
+Offline, ohne Werbung, ohne Konto, ohne Internetzugriff. Für Android, Windows, Linux und im Browser.
 
-![Rhythm Timer: Menü, Aufwärmspiel, Meditation, Abschluss und Historie](docs/screenshots.png)
+![Rhythm Timer: Menü, Zeiteinstellung, Aufwärmspiel, Countdown und Abschluss](docs/screenshots.png)
 
-© 2026 ColdFro Games · [coldfrogames.online](https://coldfrogames.online) · Lizenz: GPL-3.0
+© 2026 Marvin Jaenich (ColdFro Games) · [coldfrogames.online](https://coldfrogames.online) · Lizenz: GPL-3.0
 
 ---
 
@@ -16,8 +16,14 @@ Offline, ohne Werbung, ohne Konto, ohne Internetzugriff. Für Android und im Bro
 
 | | |
 |---|---|
-| **Android-App** | `RhythmTimer-1.3.apk` unter [Releases](../../releases) oder auf [coldfrogames.online](https://coldfrogames.online) |
-| **Im Browser** | auf [coldfrogames.online](https://coldfrogames.online) öffnen, nichts installieren |
+| **Android-App** | [RhythmTimer.apk](../../releases/latest/download/RhythmTimer.apk) |
+| **Windows 10/11** | [RhythmTimer-Windows.exe](../../releases/latest/download/RhythmTimer-Windows.exe), Doppelklick, keine Installation |
+| **Ubuntu, Mint, Debian** | [RhythmTimer-Linux.deb](../../releases/latest/download/RhythmTimer-Linux.deb), dann `sudo apt install ./RhythmTimer-Linux.deb` |
+| **Anderes Linux** | [RhythmTimer-Linux.AppImage](../../releases/latest/download/RhythmTimer-Linux.AppImage), ausführbar machen, Doppelklick |
+| **Im Browser** | [Rhythm Timer öffnen](https://coldfrogames.online/tools/rhythm-timer/), nichts installieren |
+
+**Windows warnt beim ersten Start**, weil das Programm nicht kostenpflichtig zertifiziert ist:
+**Weitere Informationen → Trotzdem ausführen**. Startet das AppImage nicht, hilft der Start mit `--no-sandbox`.
 
 ### Auf Android installieren
 
@@ -29,27 +35,33 @@ Die Rückfrage kommt, weil die App nicht aus dem Play Store stammt. Rhythm Timer
 zwei Berechtigungen: **Vibration** (für das Signal) und **Bildschirm anlassen** (damit die Zeit
 sichtbar bleibt). Eine Internetberechtigung hat die App nicht.
 
-**Update von Version 1.2:** Einfach die neue APK drüber installieren. Deine Historie bleibt erhalten.
+**Update von einer älteren Version:** Einfach die neue APK drüber installieren. Deine Historie bleibt erhalten.
 
 ---
 
 ## Die vier Modi
 
-| Modus | Ablauf | Aufwärmen | Gut für |
+Die Zeiten sind Vorschläge. Vor jedem Start kannst du sie ändern.
+
+| Modus | Vorschlag | Aufwärmen | Gut für |
 |---|---|---|---|
 | 🔔 **Pareto** | 20 min Arbeit → 3 min Pause | Motivationssätze fliegen durchs Bild (20 s) | Lernen, Schreiben, Aufräumen, alles, wofür man sich überwinden muss |
 | 📚 **Lesen** | 60 min Lesen → 5 min Pause | Folge der Spinne mit den Augen (20 s) | Bücher, lange Texte, tiefes Arbeiten |
-| 🧘 **Meditation** | 7 min am Stück | keins, startet direkt | Kurz runterkommen: 7 s einatmen, 2 s halten, 5 s ausatmen |
+| 🧘 **Meditation** | 7 min am Stück | keins | Kurz runterkommen: 7 s einatmen, 2 s halten, 5 s ausatmen |
 | 💪 **Training** | 2 min Intervall → 3 min Pause | Atemübung 5 s ein, 4 s aus, 3 Runden (27 s) | Kraft- und Intervalltraining, Sprints |
 
 ## So läuft eine Sitzung ab
 
-1. **Modus wählen.** Ein großer Countdown zählt von 7 auf 0. Zeit, das Handy hinzulegen.
-2. **Aufwärmen.** Das kurze Spiel bringt den Kopf an. Wer schon bereit ist, tippt **⏭ Überspringen**.
-3. **Arbeitsphase.** Die Zeit läuft in Grün herunter.
-4. **Pause.** Das Handy vibriert kurz, die Anzeige wird gelb.
-5. **Geschafft.** Langes Vibrieren und der Bildschirm „Du hast es geschafft! 🙂“.
-   - **▶ Weiter** startet sofort den nächsten Durchgang, der Zähler läuft weiter.
+1. **Modus wählen und Zeit einstellen.** Arbeitszeit und Pause, von 10 Sekunden bis 4 Stunden. Pause 0
+   heißt: keine Pause. Der Timer merkt sich deine Zeiten für jeden Modus.
+2. **Hinlegen.** Ein großer Countdown zählt von 7 auf 0. Zeit, das Handy wegzulegen.
+3. **Aufwärmen.** Das kurze Spiel bringt den Kopf an. Wer schon bereit ist, tippt **⏭ Überspringen**.
+4. **3, 2, 1.** Ein kurzer Countdown, dann geht es los.
+5. **Arbeitsphase.** Die Zeit läuft in Grün herunter.
+6. **Pause.** Das Handy vibriert kurz, die Anzeige wird gelb.
+7. **Geschafft.** Langes Vibrieren und der Bildschirm „Du hast es geschafft! 🙂“.
+   - **▶ Weiter** startet den nächsten Durchgang mit denselben Zeiten, und zwar wieder mit dem
+     Aufwärmspiel von vorn. Der Zähler läuft weiter.
    - **☰ Menü** bringt dich zurück zur Auswahl.
 
 ### Knöpfe während der Sitzung
@@ -71,7 +83,7 @@ sichtbar bleibt). Eine Internetberechtigung hat die App nicht.
 - darunter die **letzten 30 Sitzungen** mit Datum, Modus, Dauer und ✓ oder ✕
 
 Gespeichert werden die letzten 200 Sitzungen, und zwar nur auf deinem Gerät. Mit
-**🗑 Verlauf löschen** fängst du wieder bei null an.
+**🗑 Verlauf löschen** fängst du wieder bei null an. Deine eingestellten Zeiten bleiben dabei erhalten.
 
 ## Tipps
 
@@ -81,8 +93,8 @@ Gespeichert werden die letzten 200 Sitzungen, und zwar nur auf deinem Gerät. Mi
   Uhrzeit. Nach dem Entsperren stimmt die Anzeige, und verpasste Phasen werden nachgeholt.
 - **Nicht überspringen, wenn's schwerfällt.** Das Aufwärmspiel ist genau für die Tage gedacht,
   an denen man nicht anfangen will.
-- **Mit „Weiter“ Serien bauen.** Drei Pareto-Durchgänge hintereinander sind gut eine Stunde
-  konzentrierte Arbeit.
+- **Mit „Weiter“ Serien bauen.** Drei Pareto-Durchgänge hintereinander sind gut eine Stunde.
+  Beim Training atmest du vor jedem Intervall wieder dreimal durch.
 - **Lautlos-Modus:** Ist die Vibration im System abgeschaltet, kommt auch kein Signal.
 
 ## Häufige Fragen
@@ -104,13 +116,14 @@ Ein Browser-Tab lässt sich nicht per Knopf schließen. Schließ einfach den Tab
 
 ```
 rhythm-timer/
-├── assets/index.html     die komplette App (HTML, CSS, JS), läuft auch im Browser
+├── assets/               die komplette App (index.html), läuft so im Browser
+├── desktop/              Electron-Hülle für Windows und Linux
 ├── src/…/MainActivity.java  WebView-Hülle: Vollbild, Speicher, Vibration, Beenden
 ├── res/                  App-Icon in 5 Auflösungen, Theme
 ├── AndroidManifest.xml
 ├── build.sh              baut die APK ohne Android Studio und ohne Gradle
 ├── tests/run_tests.py    automatischer Funktionstest im Browser
-└── docs/                 Screenshots und Icon
+└── docs/                 Screenshots, Icon und Normen
 ```
 
 **Bauen** (Ubuntu, Linux Mint, Debian, WSL):
@@ -123,6 +136,13 @@ RT_KEYSTORE=~/keys/rt.keystore ./build.sh      # Ergebnis: out/RhythmTimer.apk
 Der Signierschlüssel liegt aus gutem Grund nicht im Repo. Für eigene Builds erzeugst du dir einen:
 `keytool -genkeypair -keystore ~/keys/rt.keystore -alias rt -keyalg RSA -keysize 2048 -validity 10000`
 
+**Windows und Linux** (jeweils auf dem Zielsystem):
+
+```sh
+cd desktop && npm install
+npm run windows      # oder: npm run linux
+```
+
 **Testen** (spult die Uhr vor und prüft alle Modi, Pause, Stopp, Historie und das Layout):
 
 ```sh
@@ -132,9 +152,17 @@ python3 tests/run_tests.py assets/index.html
 
 ## Lizenz
 
-Copyright © 2026 ColdFro Games
+Copyright © 2026 Marvin Jaenich (ColdFro Games)
 
 Rhythm Timer ist freie Software unter der **GNU General Public License v3.0 oder später**
 (siehe [LICENSE](LICENSE)). Du darfst die App nutzen, weitergeben und verändern. Wenn du sie
 weitergibst, auch verändert, muss sie unter derselben Lizenz bleiben und den Quellcode
-mitliefern.
+mitliefern. Zu Name und Figur gelten die Zusatzbedingungen in [NOTICE.md](NOTICE.md).
+
+## Herausgeber
+
+<img src="docs/normen.png" width="96" align="left" alt="Normen, die Pixelfigur von ColdFro Games">
+
+**ColdFro Games** · Marvin Jaenich, Aalen<br>
+[hello@coldfrogames.online](mailto:hello@coldfrogames.online) · [coldfrogames.online](https://coldfrogames.online)<br>
+[Impressum](https://coldfrogames.online/impressum.html) · [Datenschutz](https://coldfrogames.online/datenschutz.html)
