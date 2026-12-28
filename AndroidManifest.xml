@@ -2,8 +2,8 @@
 <!-- Rhythm Timer · Copyright (C) 2026 Marvin Jaenich (ColdFro Games) · SPDX-License-Identifier: GPL-3.0-or-later -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.marvin.rhythmtimer"
-    android:versionCode="7"
-    android:versionName="1.5.1">
+    android:versionCode="8"
+    android:versionName="1.5.2">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 

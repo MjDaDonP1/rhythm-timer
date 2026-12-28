@@ -1,0 +1,5 @@
+# Skripte fuer Linux brauchen Zeilenenden wie unter Linux, auch wenn das Repo unter Windows geholt wird
+*.sh text eol=lf
+desktop/linux/* text eol=lf
+*.ico binary
+*.png binary

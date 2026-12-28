@@ -29,7 +29,6 @@ desktop.ini
 # --- Alte Exporte, Zips, Node ---
 *.zip
 node_modules/
-desktop/dist/
 *.exe
 *.AppImage
 *.deb

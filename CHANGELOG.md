@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.5.2 (28.12.2026)
+
+**Geändert**
+- Windows: 1 MB statt 103 MB. Das Programm nutzt jetzt das WebView2, das Windows schon mitbringt, statt eines eigenen Browsers
+- Linux: unter 0,1 MB statt 99 MB. Das Paket nutzt WebKitGTK aus dem System und läuft jetzt auf allen Prozessoren
+- Rechner und Bildschirm bleiben nur noch während einer Sitzung wach, nicht mehr die ganze Zeit
+- Info: Hinweis, dass WebView2 unter Windows Diagnosedaten an Microsoft senden kann
+
+**Entfernt**
+- AppImage. Für andere Linux-Systeme gibt es `RhythmTimer.html`, die in jedem Browser läuft
+
 ## 1.5.1 (28.12.2026)
 
 **Neu**

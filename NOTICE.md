@@ -25,12 +25,20 @@ Wer das unveränderte Programm weitergibt, darf Name und Figur selbstverständli
 
 ## Fremdsoftware
 
-Die App selbst enthält keine fremden Bibliotheken. Die Fassungen für Windows und Linux laufen mit:
+Der Timer selbst enthält keine fremden Bibliotheken. In den Fassungen steckt:
 
-| Software | Lizenz | Lizenztext |
-| --- | --- | --- |
-| [Electron](https://www.electronjs.org) | MIT | liegt dem Programm als `LICENSE.electron.txt` bei |
-| [Chromium](https://www.chromium.org) und Bestandteile | BSD und weitere | liegt dem Programm als `LICENSES.chromium.html` bei, im Programm unter „Info & Impressum“ |
+| Fassung | Software | Lizenz | Lizenztext |
+| --- | --- | --- | --- |
+| Windows | [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) 1.0.3650.58 von Microsoft | BSD (3 Klauseln) | im Programm unter „Info & Impressum“ |
+| Linux, Android, Browser | keine | | |
+
+Die Fassung für Linux nutzt GTK, WebKitGTK und Python aus den Paketen des Systems.
+
+## Daten
+
+Der Timer verschickt nichts. Die Fassung für Windows nutzt Microsoft Edge WebView2, das zu Windows gehört. Es kann
+wie der Browser Edge Diagnosedaten an Microsoft senden. Der Timer schaltet ab, was sich abschalten lässt:
+SmartScreen-Abfragen, Absturzberichte und das Laden aus dem Internet.
 
 ## Atemübungen
 

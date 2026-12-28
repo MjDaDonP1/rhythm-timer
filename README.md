@@ -4,7 +4,7 @@
 und er holt dich jedes Mal mit einem kurzen Aufwärmspiel ab. Danach läuft die Zeit, beim Wechsel in die
 Pause vibriert das Handy, und am Ende sagt er dir, dass du es geschafft hast.
 
-Offline, ohne Werbung, ohne Konto, ohne Internetzugriff. Für Android, Windows, Linux und im Browser.
+Offline, ohne Werbung und ohne Konto. Für Android, Windows, Linux und im Browser.
 
 ![Rhythm Timer: Menü, Zeiteinstellung, Aufwärmspiel, Countdown und Abschluss](docs/screenshots.png)
 
@@ -19,11 +19,12 @@ Offline, ohne Werbung, ohne Konto, ohne Internetzugriff. Für Android, Windows, 
 | **Android-App** | [RhythmTimer.apk](../../releases/latest/download/RhythmTimer.apk) |
 | **Windows 10/11** | [RhythmTimer-Windows.exe](../../releases/latest/download/RhythmTimer-Windows.exe), Doppelklick, keine Installation |
 | **Ubuntu, Mint, Debian** | [RhythmTimer-Linux.deb](../../releases/latest/download/RhythmTimer-Linux.deb), dann `sudo apt install ./RhythmTimer-Linux.deb` |
-| **Anderes Linux** | [RhythmTimer-Linux.AppImage](../../releases/latest/download/RhythmTimer-Linux.AppImage), ausführbar machen, Doppelklick |
+| **Anderes Linux, Mac** | [RhythmTimer.html](../../releases/latest/download/RhythmTimer.html) herunterladen und mit dem Browser öffnen |
 | **Im Browser** | [Rhythm Timer öffnen](https://coldfrogames.online/tools/rhythm-timer/), nichts installieren |
 
 **Windows warnt beim ersten Start**, weil das Programm nicht kostenpflichtig zertifiziert ist:
-**Weitere Informationen → Trotzdem ausführen**. Startet das AppImage nicht, hilft der Start mit `--no-sandbox`.
+**Weitere Informationen → Trotzdem ausführen**. Das Programm nutzt Microsoft Edge WebView2. In Windows 11 ist es
+enthalten, in Windows 10 fast immer. Fehlt es, zeigt Rhythm Timer dir die Download-Seite von Microsoft.
 
 ### Auf Android installieren
 
@@ -104,8 +105,12 @@ Die Zeit stimmt immer, weil sie aus der Uhrzeit berechnet wird. Das Vibrationssi
 nur sicher, solange die App im Vordergrund offen ist.
 
 **Werden Daten verschickt?**
-Nein. Die App hat keine Internetberechtigung. Die Historie liegt nur auf deinem Gerät, im Browser
-nur in deinem Browser.
+Der Timer verschickt nichts. Zeiten und Historie liegen nur auf deinem Gerät, im Browser nur in deinem
+Browser, und die Android-App hat gar keine Internetberechtigung. Eine Einschränkung gibt es unter Windows:
+Das WebView2 gehört zu Windows und kann wie der Browser Edge
+[Diagnosedaten an Microsoft senden](https://learn.microsoft.com/microsoft-edge/webview2/concepts/data-privacy).
+Wie viele, stellst du in Windows unter **Datenschutz und Sicherheit → Diagnose und Feedback** ein. Wer das nicht
+möchte, nimmt `RhythmTimer.html` im eigenen Browser.
 
 **Warum fehlt im Browser der Beenden-Knopf?**
 Ein Browser-Tab lässt sich nicht per Knopf schließen. Schließ einfach den Tab.
@@ -117,7 +122,8 @@ Ein Browser-Tab lässt sich nicht per Knopf schließen. Schließ einfach den Tab
 ```
 rhythm-timer/
 ├── assets/               die komplette App (index.html), läuft so im Browser
-├── desktop/              Electron-Hülle für Windows und Linux
+├── desktop/windows/      Hülle für Windows (C#, WebView2), build.ps1 baut die EXE
+├── desktop/linux/        Hülle für Linux (Python, WebKitGTK), build.sh baut das DEB
 ├── src/…/MainActivity.java  WebView-Hülle: Vollbild, Speicher, Vibration, Beenden
 ├── res/                  App-Icon in 5 Auflösungen, Theme
 ├── AndroidManifest.xml
@@ -136,12 +142,19 @@ RT_KEYSTORE=~/keys/rt.keystore ./build.sh      # Ergebnis: out/RhythmTimer.apk
 Der Signierschlüssel liegt aus gutem Grund nicht im Repo. Für eigene Builds erzeugst du dir einen:
 `keytool -genkeypair -keystore ~/keys/rt.keystore -alias rt -keyalg RSA -keysize 2048 -validity 10000`
 
-**Windows und Linux** (jeweils auf dem Zielsystem):
+**Windows** (braucht kein Visual Studio, der Compiler steckt in Windows):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File desktop\windows\build.ps1   # Ergebnis: out\RhythmTimer-Windows.exe
+```
+
+**Linux** (Ubuntu, Linux Mint, Debian):
 
 ```sh
-cd desktop && npm install
-npm run windows      # oder: npm run linux
+sh desktop/linux/build.sh      # Ergebnis: out/RhythmTimer-Linux.deb
 ```
+
+Beide zeigen dieselbe `assets/index.html`. Die Versionsnummer lesen sie von dort.
 
 **Testen** (spult die Uhr vor und prüft alle Modi, Pause, Stopp, Historie und das Layout):
 

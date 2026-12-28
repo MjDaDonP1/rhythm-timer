@@ -1,6 +1,6 @@
 /*
  * Rhythm Timer
- * Copyright (C) 2026 ColdFro Games - https://coldfrogames.online
+ * Copyright (C) 2026 Marvin Jaenich (ColdFro Games) - https://coldfrogames.online
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -12,8 +12,11 @@
 package com.marvin.rhythmtimer;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.view.View;
@@ -52,7 +55,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100);
 
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new Links());
         web.setWebChromeClient(new WebChromeClient());
         web.setBackgroundColor(0xFF0D2E0D);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
@@ -91,6 +94,22 @@ public class MainActivity extends Activity {
             web.evaluateJavascript("window.onAndroidBack && window.onAndroidBack();", null);
         } else {
             super.onBackPressed();
+        }
+    }
+
+    // Links (Impressum, Datenschutz, E-Mail) öffnet das Handy in Browser oder Mail-App.
+    // Die App selbst hat keine Internetberechtigung und lädt nichts.
+    private class Links extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            if (url.startsWith("https://") || url.startsWith("mailto:")) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (ActivityNotFoundException e) {
+                    // kein Browser oder Mailprogramm vorhanden
+                }
+            }
+            return true;
         }
     }
 

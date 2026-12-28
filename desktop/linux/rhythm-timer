@@ -1,0 +1,133 @@
+#!/usr/bin/python3
+"""Rhythm Timer - Hülle für Linux: zeigt index.html mit WebKitGTK, das aus den Paketen des Systems kommt.
+Copyright (C) 2026 Marvin Jaenich (ColdFro Games) · SPDX-License-Identifier: GPL-3.0-or-later"""
+import json
+import os
+import re
+import sys
+
+# Manche Grafiktreiber zeigen sonst nur ein leeres Fenster
+os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+try:
+    gi.require_version("WebKit2", "4.1")
+except ValueError:
+    gi.require_version("WebKit2", "4.0")
+from gi.repository import Gdk, Gio, GLib, Gtk, WebKit2
+
+# Eigene Datei statt localStorage: WebKitGTK schreibt das verzögert, beim Beenden ginge der letzte Eintrag verloren
+STORE = os.path.join(GLib.get_user_data_dir(), "rhythm-timer", "historie.json")
+WEB = os.environ.get("RHYTHM_TIMER_WEB", "/usr/share/rhythm-timer")
+URL = GLib.filename_to_uri(os.path.join(WEB, "index.html"), None)
+ALLOWED = re.compile(r"(https://(coldfrogames\.online|www\.gnu\.org)/|mailto:hello@coldfrogames\.online$)")
+
+# Gleiche Namen wie in der Android-App: So erscheint auch hier der Beenden-Knopf.
+# wakeLock geht über das System, damit Rechner und Bildschirm nur während einer Sitzung wach bleiben.
+BRIDGE = """(function () {
+    var post = function (m) { window.webkit.messageHandlers.app.postMessage(m); };
+    var data = %s;
+    window.Android = {
+        load: function () { return data; }, save: function (s) { data = s; post('save:' + s); },
+        exitApp: function () { post('exit'); }
+    };
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: function () {
+        post('awake');
+        return Promise.resolve({ release: function () { post('sleep'); return Promise.resolve(); } });
+    } } });
+})();"""
+
+
+class App(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="online.coldfrogames.RhythmTimer")
+        self.window = self.view = None
+        self.cookie = 0
+
+    def do_activate(self):
+        if self.window:                                    # zweiter Start: das offene Fenster nach vorn holen
+            self.window.present()
+            return
+        name = "rhythm-timer"
+        data = WebKit2.WebsiteDataManager(base_data_directory=os.path.join(GLib.get_user_data_dir(), name),
+                                          base_cache_directory=os.path.join(GLib.get_user_cache_dir(), name))
+        # Ein Proxy, den es nicht gibt: So lädt das Fenster nie etwas aus dem Internet
+        data.set_network_proxy_settings(WebKit2.NetworkProxyMode.CUSTOM, WebKit2.NetworkProxySettings.new("http://127.0.0.1:9", None))
+        self.content = content = WebKit2.UserContentManager()
+        content.register_script_message_handler("app")
+        content.connect("script-message-received::app", lambda _, result: self.message(result.get_js_value().to_string()))
+        try:
+            with open(STORE, encoding="utf-8") as file:
+                self.bridge(file.read())
+        except (OSError, ValueError):                      # noch keine Datei oder unlesbar: leer anfangen
+            self.bridge("")
+        self.view = WebKit2.WebView(web_context=WebKit2.WebContext(website_data_manager=data), user_content_manager=content)
+        self.view.set_background_color(Gdk.RGBA(0.05, 0.18, 0.05, 1))
+        self.view.connect("context-menu", lambda *_: True)
+        self.view.connect("web-process-terminated", lambda view, _: view.load_uri(URL))
+        self.view.connect("decide-policy", self.policy)
+        self.view.connect("permission-request", lambda _, request: request.deny() or True)
+        settings = self.view.get_settings()
+        settings.set_media_playback_requires_user_gesture(False)
+        # Ohne Drosselung kommt das Signal auch pünktlich, wenn das Fenster minimiert ist (ab WebKitGTK 2.42)
+        if hasattr(WebKit2.Settings, "get_all_features"):
+            features = WebKit2.Settings.get_all_features()
+            for i in range(features.get_length()):
+                if features.get(i).get_identifier().startswith("HiddenPageDOMTimerThrottling"):
+                    settings.set_feature_enabled(features.get(i), False)
+
+        self.window = Gtk.ApplicationWindow(application=self, title="Rhythm Timer", icon_name=name)
+        area = Gdk.Display.get_default().get_monitor(0)
+        height = area.get_workarea().height if area else 820
+        self.window.set_default_size(460, min(820, height - 40) if height > 400 else 820)
+        self.window.set_size_request(360, 480)
+        self.window.add(self.view)
+        self.window.show_all()
+        self.view.load_uri(URL)
+
+    def bridge(self, data):
+        """Gibt der Seite die gespeicherten Zeiten und die Historie mit, auch wenn sie neu lädt."""
+        self.content.remove_all_scripts()
+        self.content.add_script(WebKit2.UserScript.new(BRIDGE % json.dumps(data), WebKit2.UserContentInjectedFrames.TOP_FRAME,
+                                                       WebKit2.UserScriptInjectionTime.START, None, None))
+
+    def message(self, what):
+        if what == "exit":
+            self.window.close()
+            return
+        if what.startswith("save:"):
+            os.makedirs(os.path.dirname(STORE), exist_ok=True)
+            with open(STORE + ".neu", "w", encoding="utf-8") as file:
+                file.write(what[5:])
+            os.replace(STORE + ".neu", STORE)              # erst fertig schreiben, dann tauschen
+            self.bridge(what[5:])
+            return
+        if self.cookie:
+            self.uninhibit(self.cookie)
+            self.cookie = 0
+        if what == "awake":
+            self.cookie = self.inhibit(self.window, Gtk.ApplicationInhibitFlags.IDLE | Gtk.ApplicationInhibitFlags.SUSPEND, "Timer läuft")
+
+    def policy(self, _view, decision, kind):
+        """Links aus dem Info-Bereich öffnet der normale Browser, nie dieses Fenster."""
+        if kind == WebKit2.PolicyDecisionType.RESPONSE:
+            return False
+        uri = decision.get_navigation_action().get_request().get_uri()
+        if kind == WebKit2.PolicyDecisionType.NAVIGATION_ACTION and uri.split("#")[0] == URL:
+            return False
+        decision.ignore()
+        if ALLOWED.match(uri):
+            try:
+                Gio.AppInfo.launch_default_for_uri(uri, None)
+            except GLib.Error as error:
+                print(error.message, file=sys.stderr)
+        return True
+
+
+if __name__ == "__main__":
+    GLib.set_prgname("rhythm-timer")
+    GLib.set_application_name("Rhythm Timer")
+    sys.exit(App().run(sys.argv[:1]))

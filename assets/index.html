@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <!--
-  Rhythm Timer
-  Copyright (C) 2026 ColdFro Games - https://coldfrogames.online
+  Rhythm Timer 1.5.2
+  Copyright (C) 2026 Marvin Jaenich (ColdFro Games) - https://coldfrogames.online
+
+  Dieses Programm ist freie Software: Du darfst es unter den Bedingungen der GNU General Public
+  License (Version 3 oder später) der Free Software Foundation weitergeben und verändern.
+  Es kommt OHNE JEDE GEWÄHRLEISTUNG. Lizenztext: https://www.gnu.org/licenses/gpl-3.0.html
+  Zusatzbedingungen zu Name und Figur (Abschnitt 7): siehe NOTICE.md im Quellcode oder "Info" im Programm.
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <html lang="de">
@@ -10,12 +15,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1a4d1a">
     <meta name="description" content="Produktivitäts-Timer mit Warmup-Spielen">
+    <meta name="author" content="Marvin Jaenich (ColdFro Games)">
+    <meta name="publisher" content="ColdFro Games, https://coldfrogames.online">
+    <meta name="copyright" content="© 2026 Marvin Jaenich (ColdFro Games)">
+    <meta name="version" content="1.5.2">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Rhythm Timer">
     <title>Rhythm Timer</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%2322c55e' rx='45'/%3E%3Cpath d='M96 40 Q110 55 115 75 Q120 95 115 115 Q110 135 96 150 Q82 135 77 115 Q72 95 77 75 Q82 55 96 40 M96 75 Q105 85 108 100 Q110 115 105 130 M96 75 Q87 85 84 100 Q82 115 87 130' fill='%23ffffff' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Rhythm%20Timer%22,%22short_name%22:%22Rhythm%20Timer%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22theme_color%22:%22%231a4d1a%22,%22background_color%22:%22%230d2e0d%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 fill=%27%2322c55e%27 rx=%2745%27/%3E%3Cpath d=%27M96 40 Q110 55 115 75 Q120 95 115 115 Q110 135 96 150 Q82 135 77 115 Q72 95 77 75 Q82 55 96 40 M96 75 Q105 85 108 100 Q110 115 105 130 M96 75 Q87 85 84 100 Q82 115 87 130%27 fill=%27%23ffffff%27 stroke=%27%23ffffff%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}]}">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <style>
         * {
             margin: 0;
@@ -160,13 +170,43 @@
             margin-top: 8px;
             font-size: 12px;
             color: #8fc98f;
-            opacity: 0.75;
             text-align: center;
             letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
         }
 
+        /* NORMEN, DIE FIGUR VON COLDFRO GAMES (immer auf Eisblau, sonst sieht man ihn nicht) */
+        .normen {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            border-radius: 6px;
+            background: #bfefff;
+            image-rendering: pixelated;
+        }
+
+        .normen.big { width: clamp(60px, 20vw, 96px); height: clamp(60px, 20vw, 96px); border-radius: 12px; }
+
+        /* INFO UND IMPRESSUM */
+        .info-list { font-size: 15px; line-height: 1.5; color: #dfffdf; user-select: text; -webkit-user-select: text; }
+        .info-list h2 { margin: 18px 0 4px; font-size: 16px; color: #33ff33; }
+        .info-list a, .info-list .link { color: #ffcc00; }
+        .info-list .link { background: none; border: none; padding: 0; font: inherit; text-decoration: underline; text-align: left; cursor: pointer; }
+        .info-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
+        .publisher { display: flex; align-items: center; gap: 16px; }
+        .publisher div { min-width: 0; overflow-wrap: anywhere; }
+        .publisher b { font-size: 18px; color: white; }
+
         /* Platz für den Beenden-Knopf oben rechts */
-        #mainScreen, #historyScreen {
+        #mainScreen, #historyScreen, #infoScreen {
             padding-top: calc(64px + env(safe-area-inset-top, 0px));
         }
 
@@ -178,9 +218,123 @@
             .alarm-buttons { gap: 10px; }
         }
 
+        /* ZEITEINSTELLUNG VOR DEM START (weit oben, damit die Tastatur nichts verdeckt) */
+        #setupScreen {
+            background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
+            justify-content: flex-start;
+            padding-top: calc(max(64px, 12vh) + env(safe-area-inset-top, 0px));
+        }
+
+        .setup-head {
+            font-size: clamp(24px, 7vw, 34px);
+            font-weight: bold;
+            color: #33ff33;
+            text-shadow: 0 0 10px rgba(51, 255, 51, 0.5);
+        }
+
+        .setup-question {
+            font-size: clamp(17px, 5vw, 22px);
+            text-align: center;
+            margin: 8px 0 18px;
+        }
+
+        .setup-card {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(51, 255, 51, 0.25);
+            border-radius: 12px;
+            padding: 4px 14px;
+        }
+
+        .time-row { padding: 12px 0; }
+        .time-row + .time-row { border-top: 1px solid rgba(51, 255, 51, 0.15); }
+
+        .time-label {
+            font-size: 15px;
+            color: #b7e6b7;
+            margin-bottom: 8px;
+        }
+
+        .time-pick {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .time-fields {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            color: #b7e6b7;
+        }
+
+        .time-fields input {
+            width: clamp(44px, 14vw, 62px);
+            padding: 9px 0;
+            font-size: clamp(20px, 6vw, 24px);
+            font-weight: bold;
+            text-align: center;
+            color: #33ff33;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid #2a8a2a;
+            border-radius: 8px;
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .time-fields input::-webkit-inner-spin-button,
+        .time-fields input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .time-fields input:focus {
+            outline: none;
+            border-color: #33ff33;
+        }
+
+        .step-btn {
+            width: 46px;
+            height: 46px;
+            flex: none;
+            font-size: 26px;
+            line-height: 1;
+            font-weight: bold;
+            color: white;
+            background: #1a6b1a;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .step-btn:active { background: #2a8a2a; }
+
+        .setup-total {
+            min-height: 24px;
+            margin: 14px 0 18px;
+            font-size: 16px;
+            color: #33ff33;
+            text-align: center;
+        }
+
+        .setup-total.warn { color: #ffcc00; }
+        .control-btn:disabled { opacity: 0.4; cursor: default; }
+
         /* COUNTDOWN */
         #countdownScreen {
             background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
+        }
+
+        .countdown-hint {
+            margin-top: 12px;
+            font-size: clamp(18px, 5vw, 24px);
+            color: #b7e6b7;
+            text-align: center;
         }
 
         .countdown-number {
@@ -234,7 +388,7 @@
         }
 
         /* TIMER SCREEN */
-        #timerScreen, #doneScreen, #historyScreen {
+        #timerScreen, #doneScreen, #historyScreen, #infoScreen {
             background: linear-gradient(135deg, #1a4d1a 0%, #0d2e0d 100%);
         }
 
@@ -267,6 +421,11 @@
         .time-display.pause {
             color: #ffcc00;
             text-shadow: 0 0 20px rgba(255, 204, 0, 0.7);
+        }
+
+        /* Ab 100 Minuten sechs statt fünf Zeichen */
+        .time-display.long {
+            font-size: clamp(44px, 17vw, 96px);
         }
 
         .time-display.compact {
@@ -484,26 +643,65 @@
         <div id="mainScreen" class="screen active">
             <div class="title">⏱ Rhythm Timer</div>
             <div class="alarm-buttons">
-                <button class="alarm-btn" onclick="startCountdown('pareto')">
-                    🔔 Pareto<br><span class="sub">20 min Arbeit · 3 min Pause</span>
+                <button class="alarm-btn" onclick="askTime('pareto')">
+                    🔔 Pareto<br><span class="sub" id="sub-pareto">20 min Arbeit · 3 min Pause</span>
                 </button>
-                <button class="alarm-btn" onclick="startCountdown('lesen')">
-                    📚 Lesen<br><span class="sub">60 min Lesen · 5 min Pause</span>
+                <button class="alarm-btn" onclick="askTime('lesen')">
+                    📚 Lesen<br><span class="sub" id="sub-lesen">60 min Lesen · 5 min Pause</span>
                 </button>
-                <button class="alarm-btn" onclick="startCountdown('meditation')">
-                    🧘 Meditation<br><span class="sub">7 min Atemzyklus · ohne Pause</span>
+                <button class="alarm-btn" onclick="askTime('meditation')">
+                    🧘 Meditation<br><span class="sub" id="sub-meditation">7 min Atemzyklus · ohne Pause</span>
                 </button>
-                <button class="alarm-btn" onclick="startCountdown('training')">
-                    💪 Training<br><span class="sub">2 min Intervall · 3 min Pause</span>
+                <button class="alarm-btn" onclick="askTime('training')">
+                    💪 Training<br><span class="sub" id="sub-training">2 min Intervall · 3 min Pause</span>
                 </button>
                 <button class="menu-btn" onclick="showHistory()">📊 Historie</button>
             </div>
-            <div class="copyright">© 2026 ColdFro Games · v1.3</div>
+            <button class="copyright" onclick="showScreen('infoScreen')">
+                <img class="normen" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAGFBMVEW/7/8AAACeYwd1FgkRxzwAAAAAAAAAAAB+cYJoAAAACHRSTlP//////wAAAPM/dMYAAACeSURBVHjajZFBEsIgDEVfcONOcgO8gd7/ENYLdOoJYFk34oLQVMc6zQwZePNJ+AE2QtQ2wc4R/QDRVgeypK7w2Amk1dNtRSVAoLriLKIiycEtAqfBX6MSIdfiRSutQgfFc29bDBqIiJrdBhKvEbytTAlID59E80Luiqu2sV7W5tL3PKY1uNuVYfGCUmItf2b64xtSb3NoimOen8zsijfenR0+8m/rnAAAAABJRU5ErkJggg==" alt="">
+                <span>© 2026 ColdFro Games · v1.5.2<br><u>Info &amp; Impressum</u></span>
+            </button>
+        </div>
+
+        <!-- ZEITEINSTELLUNG -->
+        <div id="setupScreen" class="screen">
+            <div class="setup-head" id="setupHead">Pareto</div>
+            <div class="setup-question">Wie lange soll ein Durchgang gehen?</div>
+            <div class="setup-card">
+                <div class="time-row">
+                    <div class="time-label" id="workLabel">Arbeit</div>
+                    <div class="time-pick">
+                        <button class="step-btn" aria-label="kürzer" onclick="stepTime('work', -1)">−</button>
+                        <div class="time-fields">
+                            <input id="workMin" type="number" inputmode="numeric" min="0" aria-label="Minuten"> min
+                            <input id="workSec" type="number" inputmode="numeric" min="0" aria-label="Sekunden"> s
+                        </div>
+                        <button class="step-btn" aria-label="länger" onclick="stepTime('work', 1)">+</button>
+                    </div>
+                </div>
+                <div class="time-row" id="pauseRow">
+                    <div class="time-label">Pause danach</div>
+                    <div class="time-pick">
+                        <button class="step-btn" aria-label="Pause kürzer" onclick="stepTime('pause', -1)">−</button>
+                        <div class="time-fields">
+                            <input id="pauseMin" type="number" inputmode="numeric" min="0" aria-label="Pause Minuten"> min
+                            <input id="pauseSec" type="number" inputmode="numeric" min="0" aria-label="Pause Sekunden"> s
+                        </div>
+                        <button class="step-btn" aria-label="Pause länger" onclick="stepTime('pause', 1)">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="setup-total" id="setupTotal"></div>
+            <div class="timer-controls">
+                <button class="control-btn pause-btn" id="setupGo" onclick="confirmTime()">▶ Los geht's</button>
+                <button class="control-btn stop-btn" onclick="backToMenu()">☰ Menü</button>
+            </div>
         </div>
 
         <!-- COUNTDOWN -->
         <div id="countdownScreen" class="screen">
             <div class="countdown-number" id="countdownNumber">7</div>
+            <div class="countdown-hint" id="countdownHint"></div>
         </div>
 
         <!-- WARM-UP -->
@@ -576,6 +774,58 @@
                 <button class="control-btn stop-btn" onclick="askClearHistory()">🗑 Verlauf löschen</button>
             </div>
         </div>
+
+        <!-- INFO UND IMPRESSUM -->
+        <div id="infoScreen" class="screen" style="justify-content: flex-start;">
+            <div class="history-head">Info &amp; Impressum</div>
+            <div class="history-list info-list">
+                <div class="publisher">
+                    <img class="normen big" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAGFBMVEW/7/8AAACeYwd1FgkRxzwAAAAAAAAAAAB+cYJoAAAACHRSTlP//////wAAAPM/dMYAAACeSURBVHjajZFBEsIgDEVfcONOcgO8gd7/ENYLdOoJYFk34oLQVMc6zQwZePNJ+AE2QtQ2wc4R/QDRVgeypK7w2Amk1dNtRSVAoLriLKIiycEtAqfBX6MSIdfiRSutQgfFc29bDBqIiJrdBhKvEbytTAlID59E80Luiqu2sV7W5tL3PKY1uNuVYfGCUmItf2b64xtSb3NoimOen8zsijfenR0+8m/rnAAAAABJRU5ErkJggg==" alt="Normen, die Pixelfigur von ColdFro Games">
+                    <div>
+                        <b>ColdFro Games</b><br>
+                        Marvin Jaenich, Aalen<br>
+                        <a href="mailto:hello@coldfrogames.online" target="_blank">hello@coldfrogames.online</a>
+                    </div>
+                </div>
+                <div class="info-links">
+                    <a href="https://coldfrogames.online/" target="_blank" rel="noopener noreferrer">Website</a>
+                    <a href="https://coldfrogames.online/impressum.html" target="_blank" rel="noopener noreferrer">Impressum</a>
+                    <a href="https://coldfrogames.online/datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+                    <a href="https://coldfrogames.online/software/rhythm-timer.html" target="_blank" rel="noopener noreferrer">Quellcode und Updates</a>
+                </div>
+
+                <h2>Version</h2>
+                <p>Rhythm Timer 1.5.2 vom 28.12.2026</p>
+
+                <h2>Deine Daten</h2>
+                <p>Zeiten und Historie liegen nur auf diesem Gerät. Der Timer verschickt nichts.</p>
+
+                <h2>Atemübungen</h2>
+                <p>Nicht beim Autofahren und nicht im Wasser. Wird dir schwindelig, hör auf und atme normal
+                weiter. Die App ersetzt keinen ärztlichen Rat.</p>
+
+                <h2>Lizenz</h2>
+                <p>© 2026 Marvin Jaenich (ColdFro Games). Freie Software unter der
+                <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPL Version 3</a>
+                oder später: Du darfst den Timer nutzen, weitergeben und verändern. Veränderte Fassungen müssen
+                als verändert erkennbar sein und dürfen mit dem Namen ColdFro Games und der Figur Normen nicht so
+                auftreten, als kämen sie von mir.</p>
+
+                <h2>Gewährleistung</h2>
+                <p>Der Timer ist kostenlos und kommt ohne Gewährleistung, soweit das Gesetz das zulässt.</p>
+
+                <div id="thirdParty" style="display: none;">
+                    <h2>Fremdsoftware</h2>
+                    <p>Die Fassung für Windows nutzt das WebView2, das zu Windows gehört. Es kann wie der Browser Edge
+                    Diagnosedaten an Microsoft senden. Zeiten und Historie gibt der Timer nicht weiter.</p>
+                    <p>Enthalten ist das WebView2 SDK von Microsoft (BSD-Lizenz).
+                    <button class="link" onclick="window.Android.licenses()">Lizenztext öffnen</button></p>
+                </div>
+            </div>
+            <div class="history-actions">
+                <button class="control-btn pause-btn" onclick="backToMenu()">☰ Menü</button>
+            </div>
+        </div>
     </div>
 
     <!-- BESTÄTIGUNGS-DIALOG -->
@@ -591,9 +841,12 @@
 
     <script>
         // ====== MODI ======
+        // work und pause (Sekunden) sind nur Vorschläge, der Nutzer stellt sie vor dem Start ein
         var modes = {
             pareto: {
                 name: 'Pareto',
+                icon: '🔔',
+                unit: 'Arbeit',
                 label: 'Arbeit – Pareto',
                 work: 20 * 60,
                 pause: 3 * 60,
@@ -602,6 +855,8 @@
             },
             lesen: {
                 name: 'Lesen',
+                icon: '📚',
+                unit: 'Lesen',
                 label: 'Lesen',
                 work: 60 * 60,
                 pause: 5 * 60,
@@ -610,6 +865,8 @@
             },
             meditation: {
                 name: 'Meditation',
+                icon: '🧘',
+                unit: 'Atemzyklus',
                 label: 'Meditation',
                 work: 7 * 60,
                 pause: 0,
@@ -619,6 +876,9 @@
             },
             training: {
                 name: 'Training',
+                icon: '💪',
+                unit: 'Intervall',
+                step: 30,
                 label: 'Arbeit – Training',
                 work: 2 * 60,
                 pause: 3 * 60,
@@ -630,6 +890,7 @@
 
         // ====== ZUSTAND ======
         var currentMode = null;
+        var plan = { work: 0, pause: 0 };   // vom Nutzer gewählte Zeiten in Sekunden
         var timerInterval = null;
         var countdownInterval = null;
         var warmupFrame = null;
@@ -712,6 +973,7 @@
                 screens[i].classList.remove('active');
             }
             document.getElementById(screenId).classList.add('active');
+            if (screenId === 'mainScreen') renderMenu();
         }
 
         function activeScreenId() {
@@ -727,31 +989,147 @@
             return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
         }
 
-        // ====== COUNTDOWN 7 -> 0 ======
-        function startCountdown(mode) {
+        // Zum Lesen: "20 min", "1 min 30 s", "45 s"
+        function formatDuration(seconds) {
+            var min = Math.floor(seconds / 60);
+            var sec = seconds % 60;
+            if (!min) return sec + ' s';
+            return min + ' min' + (sec ? ' ' + sec + ' s' : '');
+        }
+
+        // Unter jedem Modus stehen die zuletzt eingestellten Zeiten
+        function renderMenu() {
+            for (var mode in modes) {
+                var t = savedTimes(mode);
+                document.getElementById('sub-' + mode).textContent =
+                    formatDuration(t.work) + ' ' + modes[mode].unit + ' · ' +
+                    (t.pause > 0 ? formatDuration(t.pause) + ' Pause' : 'ohne Pause');
+            }
+        }
+
+        // ====== ZEITEINSTELLUNG VOR DEM START ======
+        var MIN_WORK = 10;          // Sekunden
+        var MAX_TIME = 240 * 60;    // je Phase höchstens 4 Stunden
+
+        function savedTimes(mode) {
+            var saved = (Store.read().times || {})[mode] || {};
+            var m = modes[mode];
+            return {
+                work: validTime(saved.w, MIN_WORK) ? saved.w : m.work,
+                pause: m.pause > 0 && validTime(saved.p, 0) ? saved.p : m.pause
+            };
+        }
+
+        function validTime(value, min) {
+            return typeof value === 'number' && value >= min && value <= MAX_TIME;
+        }
+
+        function askTime(mode) {
             currentMode = mode;
+            var m = modes[mode];
+            var t = savedTimes(mode);
+
+            document.getElementById('setupHead').textContent = m.icon + ' ' + m.name;
+            document.getElementById('workLabel').textContent = m.unit;
+            document.getElementById('pauseRow').style.display = m.pause > 0 ? '' : 'none';
+            writeTime('work', t.work);
+            writeTime('pause', t.pause);
+            checkTime();
+            showScreen('setupScreen');
+        }
+
+        function readTime(field) {
+            function num(id) {
+                return Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+            }
+            return num(field + 'Min') * 60 + num(field + 'Sec');
+        }
+
+        function writeTime(field, seconds) {
+            document.getElementById(field + 'Min').value = Math.floor(seconds / 60);
+            document.getElementById(field + 'Sec').value = pad2(seconds % 60);
+        }
+
+        // Plus und Minus springen auf volle Schritte (1 min, beim Training 30 s)
+        function stepTime(field, dir) {
+            var step = modes[currentMode].step || 60;
+            var now = readTime(field);
+            var next = dir > 0 ? (Math.floor(now / step) + 1) * step : (Math.ceil(now / step) - 1) * step;
+            writeTime(field, Math.min(MAX_TIME, Math.max(field === 'work' ? MIN_WORK : 0, next)));
+            checkTime();
+        }
+
+        // Zeigt die Gesamtdauer oder was an der Eingabe nicht passt
+        function checkTime() {
+            var work = readTime('work');
+            var pause = readTime('pause');
+            var problem = '';
+            if (work < MIN_WORK) problem = 'Bitte mindestens ' + MIN_WORK + ' Sekunden einstellen.';
+            else if (work > MAX_TIME || pause > MAX_TIME) problem = 'Höchstens ' + MAX_TIME / 60 + ' Minuten möglich.';
+
+            var el = document.getElementById('setupTotal');
+            el.textContent = problem || 'Ein Durchgang: ' + formatDuration(work + pause);
+            el.classList.toggle('warn', !!problem);
+            document.getElementById('setupGo').disabled = !!problem;
+            return !problem;
+        }
+
+        function confirmTime() {
+            if (!checkTime()) return;
+            if (document.activeElement) document.activeElement.blur();   // Handy-Tastatur schließen
+            plan = { work: readTime('work'), pause: readTime('pause') };
+
+            var data = Store.read();
+            data.times = data.times || {};
+            data.times[currentMode] = { w: plan.work, p: plan.pause };
+            Store.write(data);
+
+            cyclesCompleted = 0;
+            unlockSound();
+            keepAwake(true);
+            runCountdown(7, 0, 'Mach dich bereit', function () {
+                if (modes[currentMode].warmup > 0) { startWarmup(currentMode); } else { beginRun(); }
+            });
+        }
+
+        ['work', 'pause'].forEach(function (field) {
+            ['Min', 'Sec'].forEach(function (part) {
+                var input = document.getElementById(field + part);
+                input.addEventListener('focus', function () { input.select(); });
+                input.addEventListener('input', checkTime);
+                input.addEventListener('change', function () {   // 90 s wird zu 1 min 30 s
+                    writeTime(field, readTime(field));
+                    checkTime();
+                });
+                input.addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmTime(); });
+            });
+        });
+
+        // ====== COUNTDOWN ======
+        function runCountdown(from, to, hint, done) {
             clearInterval(countdownInterval);
+            var count = from;
+            var el = document.getElementById('countdownNumber');
+            el.textContent = count;
+            document.getElementById('countdownHint').textContent = hint;
             showScreen('countdownScreen');
 
-            var countdown = 7;
-            var el = document.getElementById('countdownNumber');
-            el.textContent = countdown;
-
             countdownInterval = setInterval(function () {
-                countdown--;
-                if (countdown < 0) {
+                count--;
+                if (count < to) {
                     clearInterval(countdownInterval);
-                    if (modes[mode].warmup > 0) {
-                        startWarmup(mode);
-                    } else {
-                        startTimer(mode);
-                    }
+                    done();
                     return;
                 }
-                el.textContent = countdown;
+                el.textContent = count;
                 el.style.animation = 'none';
                 setTimeout(function () { el.style.animation = 'pulse 1s ease-in-out'; }, 10);
             }, 1000);
+        }
+
+        // Direkt vor jedem Durchgang: 3, 2, 1
+        function startGo() {
+            runCountdown(3, 1, "Gleich geht's los", beginRun);
         }
 
         // ====== WARM-UP SPIELE ======
@@ -788,7 +1166,7 @@
                 if (handedOver) return;
                 handedOver = true;
                 cleanup();
-                startTimer(mode);
+                startGo();
             }
 
             warmupSkip = handOver;
@@ -966,18 +1344,14 @@
         }
 
         // ====== TIMER ======
-        function startTimer(mode) {
-            currentMode = mode;
-            cyclesCompleted = 0;
-            sessionRunSeconds = 0;
-            beginRun(true);
-        }
-
+        // Nächster Durchgang: Das Aufwärmspiel beginnt jedes Mal von vorn
         function continueSession() {
-            beginRun(false);
+            unlockSound();
+            keepAwake(true);
+            if (modes[currentMode].warmup > 0) { startWarmup(currentMode); } else { startGo(); }
         }
 
-        function beginRun(resetCycle) {
+        function beginRun() {
             clearInterval(timerInterval);
             cancelAnimationFrame(breathFrame);
 
@@ -987,7 +1361,7 @@
             isFinished = false;
             sessionRunSeconds = 0;
 
-            beginPhase(modes[currentMode].work, Date.now());
+            beginPhase(plan.work, Date.now());
             showScreen('timerScreen');
 
             var pauseBtn = document.getElementById('pauseBtn');
@@ -1021,15 +1395,14 @@
         }
 
         function phaseComplete() {
-            var mode = modes[currentMode];
             var phaseEnd = phaseStart + phaseDuration * 1000;
             sessionRunSeconds += phaseDuration;
 
             if (isWorkPhase) {
-                if (mode.pause > 0) {
+                if (plan.pause > 0) {
                     phaseAlert();
                     isWorkPhase = false;
-                    beginPhase(mode.pause, phaseEnd);
+                    beginPhase(plan.pause, phaseEnd);
                 } else {
                     cyclesCompleted++;
                     finishSession();
@@ -1051,9 +1424,59 @@
             } catch (e) { /* Gerät ohne Vibration */ }
         }
 
+        // Ton: nur außerhalb der Android-App, denn Computer können nicht vibrieren
+        var audio = null;
+
+        // Browser erlauben Ton erst nach einem Klick, darum beim Start vorbereiten
+        function unlockSound() {
+            if (window.Android && window.Android.vibrate) return;
+            try {
+                audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+                if (audio.state === 'suspended') audio.resume();
+            } catch (e) { audio = null; }
+        }
+
+        function beep(notes) {
+            if (!audio) return;
+            for (var i = 0; i < notes.length; i++) {
+                var at = audio.currentTime + 0.05 + i * 0.28;
+                var osc = audio.createOscillator();
+                var vol = audio.createGain();
+                osc.frequency.value = notes[i];
+                vol.gain.setValueAtTime(0.0001, at);
+                vol.gain.exponentialRampToValueAtTime(0.25, at + 0.03);
+                vol.gain.exponentialRampToValueAtTime(0.0001, at + 0.26);
+                osc.connect(vol);
+                vol.connect(audio.destination);
+                osc.start(at);
+                osc.stop(at + 0.28);
+            }
+        }
+
+        // Bildschirm anlassen, solange eine Sitzung läuft (die Android-App macht das selbst)
+        var wakeLock = null;
+        var wantAwake = false;
+
+        function keepAwake(on) {
+            wantAwake = on;
+            if (!on) {
+                if (wakeLock) wakeLock.release().catch(function () {});
+                wakeLock = null;
+            } else if (navigator.wakeLock && document.visibilityState === 'visible') {
+                navigator.wakeLock.request('screen').then(function (lock) {
+                    if (wantAwake) { wakeLock = lock; } else { lock.release(); }
+                }).catch(function () { /* z. B. Energiesparmodus */ });
+            }
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (wantAwake && document.visibilityState === 'visible') keepAwake(true);
+        });
+
         // Kurzes Signal beim Wechsel von Arbeit auf Pause
         function phaseAlert() {
             buzz(200);
+            beep([660, 660]);
             var el = document.getElementById('timeDisplay');
             el.style.color = '#ff3333';
             setTimeout(function () { el.style.color = ''; }, 250);
@@ -1070,6 +1493,8 @@
 
             // Alarm: langer Vibrationsrhythmus
             buzz([500, 200, 500, 200, 700, 200, 900]);
+            beep([523, 659, 784, 1047, 784, 1047]);
+            keepAwake(false);
 
             document.getElementById('doneSub').textContent =
                 modes[currentMode].name + ' · Durchgang ' + cyclesCompleted;
@@ -1089,6 +1514,7 @@
             var timeEl = document.getElementById('timeDisplay');
             timeEl.textContent = formatTime(remainingSeconds());
             timeEl.classList.toggle('pause', !isWorkPhase);
+            timeEl.classList.toggle('long', phaseDuration >= 100 * 60);
 
             document.getElementById('statusText').textContent =
                 isWorkPhase ? modes[currentMode].label : 'Pause';
@@ -1150,6 +1576,7 @@
         }
 
         function resetRun() {
+            keepAwake(false);
             clearInterval(timerInterval);
             clearInterval(countdownInterval);
             cancelAnimationFrame(breathFrame);
@@ -1176,7 +1603,11 @@
         }
 
         function askStop() {
-            openOverlay('Sitzung abbrechen?<br><span style="font-size:15px;color:#ffcc00;">Wird als Abbruch in der Historie vermerkt.</span>', stopTimer);
+            // Countdown und Aufwärmspiel stehen nicht in der Historie, nur der laufende Timer
+            var note = isRunning && !isFinished
+                ? '<br><span style="font-size:15px;color:#ffcc00;">Wird als Abbruch in der Historie vermerkt.</span>'
+                : '';
+            openOverlay('Sitzung abbrechen?' + note, stopTimer);
         }
 
         // ====== HISTORIE ======
@@ -1263,7 +1694,9 @@
 
         function askClearHistory() {
             openOverlay('Kompletten Verlauf löschen?', function () {
-                Store.write({ sessions: [] });
+                var data = Store.read();
+                data.sessions = [];   // eingestellte Zeiten bleiben erhalten
+                Store.write(data);
                 showHistory();
             });
         }
@@ -1296,6 +1729,7 @@
         // Im Browser lässt sich ein Tab nicht per Skript schließen -> Knopf nur in der App
         var inApp = !!(window.Android && window.Android.exitApp);
         if (!inApp) document.querySelector('.exit-btn').style.display = 'none';
+        if (inApp && window.Android.licenses) document.getElementById('thirdParty').style.display = '';
 
         function askExit() {
             if (!inApp) return;
@@ -1326,7 +1760,7 @@
             var screen = activeScreenId();
             if (screen === 'timerScreen' || screen === 'countdownScreen' || screen === 'warmupScreen') {
                 askStop();
-            } else if (screen === 'doneScreen' || screen === 'historyScreen') {
+            } else if (screen === 'setupScreen' || screen === 'doneScreen' || screen === 'historyScreen' || screen === 'infoScreen') {
                 backToMenu();
             } else {
                 askExit();
@@ -1336,6 +1770,13 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') window.onAndroidBack();
         });
+
+        renderMenu();
+
+        // Web-Version: nach dem ersten Besuch auch ohne Internet nutzbar
+        if (!inApp && 'serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+        }
     </script>
 </body>
 </html>
